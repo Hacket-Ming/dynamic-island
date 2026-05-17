@@ -38,7 +38,7 @@ dynamic-island/
 │   ├── build-app.sh               release build → .app bundle → ad-hoc sign
 │   ├── install-hooks.sh           top-level (detects tools, dispatches)
 │   ├── install-claude-hooks.sh    jq/python merge into ~/.claude/settings.json
-│   └── install-codex-hooks.sh     placeholder until Codex hook schema stabilizes
+│   └── install-codex-hooks.sh     jq/python merge into ~/.codex/hooks.json
 └── hooks/
     └── notify-island.sh           generic --source/--kind bridge to UDS
 ```
@@ -159,6 +159,22 @@ always gets the same hue. Don't randomize it — users learn to recognize
    - bypass the bridge and write your own line-JSON directly to the socket.
 
 No Swift changes required for either path.
+
+### Tool-specific installers
+
+- **Claude Code** (`scripts/install-claude-hooks.sh`) merges into
+  `~/.claude/settings.json` under the `"hooks"` key. Events wired:
+  `PreToolUse`, `PostToolUse`, `Stop`, `Notification`.
+- **Codex CLI** (`scripts/install-codex-hooks.sh`) merges into
+  `~/.codex/hooks.json`. Codex's hook schema (≥ 0.130) is structurally
+  identical to Claude's: same event names, same `{ matcher?, hooks:
+  [{type, command}] }` shape. We wire `PreToolUse`, `PostToolUse`,
+  `Stop` — Codex doesn't expose a `Notification` event.
+- Codex also has a legacy `notify = [...]` entry in
+  `~/.codex/config.toml` (single command + arg, fires on turn-ended).
+  We don't touch it; both mechanisms coexist.
+- Both installers use the same signature-comment trick (`# dynamic-
+  island-bridge`) to be idempotent, and the same jq/python merge logic.
 
 ## Conventions for changes
 

@@ -70,10 +70,18 @@ echo '{"type":"status","source":"smoketest","state":"working","message":"hello"}
 ./scripts/install-codex-hooks.sh
 ```
 
-> ⚠️ 当前是 **占位脚本**：Codex CLI 的 hook 配置位置和 schema 还没固化。
-> 脚本会检测 Codex 是否安装，给出手动接线的说明（核心就是让 Codex 调用
-> `hooks/notify-island.sh --source codex --kind <event>`）。
-> 等 Codex 的 hook 协议稳定后会改成自动合并。
+合入 `~/.codex/hooks.json` 三个 hook（备份后再改）：
+
+| Hook | 行为 |
+|---|---|
+| `PreToolUse` | 推 `working` 状态 + 工具名 |
+| `PostToolUse` | 推 `idle` |
+| `Stop` | 推 `idle` |
+
+可重复运行（用同样的签名注释幂等替换）。卸载就还原 `hooks.json.bak.<时间戳>`。
+
+> `~/.codex/config.toml` 里既有的 `notify = [...]` 是 Codex 的 legacy
+> 通知路径，不会被动到——两套机制并存。
 
 ---
 
